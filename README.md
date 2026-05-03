@@ -1,330 +1,249 @@
-# NASA RAG Chat Project - Student Learning Version
+# 🚀 NASA Mission Intelligence Chat
 
-A hands-on learning project for building a Retrieval-Augmented Generation (RAG) system with real-time evaluation capabilities. This project teaches students to create a complete RAG pipeline from document processing to interactive chat interface.
+An end-to-end **Retrieval-Augmented Generation (RAG)** chatbot that answers natural-language questions about three historic NASA missions — **Apollo 11**, **Apollo 13**, and **Challenger STS-51L** — using NASA's own primary-source archives (mission transcripts, technical reports, audio transcriptions, flight plans).
 
-## 🎯 Learning Objectives
+Ask *"What problems did Apollo 13 encounter?"* and the system retrieves the most relevant passages from the actual mission documents, generates a grounded answer with cited sources, and scores its own quality in real time.
 
-By completing this project, students will learn to:
-- Build document embedding pipelines with ChromaDB and OpenAI
-- Implement RAG retrieval systems with semantic search
-- Create LLM client integrations with conversation management
-- Develop real-time evaluation systems using RAGAS metrics
-- Build interactive chat interfaces with Streamlit
-- Handle error scenarios and edge cases in production systems
+---
+
+## ✨ Features
+
+- 🔎 **Semantic search** over NASA mission documents using OpenAI embeddings + ChromaDB
+- 🧠 **Grounded LLM answers** — the model is constrained to use only retrieved context and cite sources
+- 📊 **Real-time evaluation** with the RAGAS framework (Faithfulness, Response Relevancy, BLEU, ROUGE)
+- 🛰️ **Mission-level filtering** — restrict retrieval to a single mission via metadata
+- 💬 **Conversation memory** — multi-turn chat with rolling history window
+- 🖥️ **Streamlit UI** with live evaluation metrics in the sidebar
+- 🔌 **OpenAI-compatible** — works with the official OpenAI API or proxies like Vocareum via `OPENAI_BASE_URL`
+
+---
+
+## 🏗️ Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│              NASA Documents (Apollo 11/13, Challenger)       │
+└──────────────────────────┬──────────────────────────────────┘
+                           ▼
+        ┌────────────────────────────────────┐
+        │  embedding_pipeline.py             │
+        │  • Sentence-aware chunking         │
+        │  • OpenAI text-embedding-3-small   │
+        │  • Persist to ChromaDB             │
+        └──────────────────┬─────────────────┘
+                           ▼
+                  ┌────────────────┐
+                  │   ChromaDB     │  (persistent vector store)
+                  └────────┬───────┘
+                           │
+   user question ──────────┴───────────────────────┐
+                           ▼                        │
+        ┌────────────────────────────────────┐      │
+        │  rag_client.py                     │      │
+        │  • Embed query                     │      │
+        │  • Top-k similarity search         │      │
+        │  • Mission filter (optional)       │      │
+        │  • Format clean context            │      │
+        └──────────────────┬─────────────────┘      │
+                           ▼ context + question     │
+        ┌────────────────────────────────────┐      │
+        │  llm_client.py                     │      │
+        │  • NASA-expert system prompt       │      │
+        │  • Conversation history            │      │
+        │  • OpenAI Chat Completions         │      │
+        └──────────────────┬─────────────────┘      │
+                           ▼ answer                 │
+        ┌────────────────────────────────────┐      │
+        │  ragas_evaluator.py                │      │
+        │  • Faithfulness                    │      │
+        │  • Response Relevancy              │      │
+        │  • BLEU + ROUGE                    │      │
+        └──────────────────┬─────────────────┘      │
+                           ▼ scores                 │
+        ┌────────────────────────────────────┐      │
+        │  chat.py  (Streamlit UI)           │ ◄────┘
+        └────────────────────────────────────┘
+```
+
+---
 
 ## 📁 Project Structure
 
 ```
-/
-├── chat.py                 # Main Streamlit chat application (TODO-based)
-├── embedding_pipeline.py   # ChromaDB embedding pipeline (TODO-based)
-├── llm_client.py           # OpenAI LLM client wrapper (TODO-based)
-├── rag_client.py           # RAG system client (TODO-based)
-├── ragas_evaluator.py      # RAGAS evaluation metrics (TODO-based)
-├── requirements.txt        # Python dependencies
-└── README.md              # This file
+.
+├── chat.py                  # Streamlit chat interface (entry point)
+├── llm_client.py            # OpenAI Chat Completions wrapper + system prompt
+├── rag_client.py            # ChromaDB retrieval + context formatting
+├── embedding_pipeline.py    # Document chunking + embedding + indexing CLI
+├── ragas_evaluator.py       # RAGAS metrics (Faithfulness, Relevancy, BLEU, ROUGE)
+├── evaluation_dataset.txt   # 7 mission-relevant test questions across 7 categories
+├── requirements.txt         # Python dependencies
+├── data_text/               # Source NASA documents
+│   ├── apollo11/            # 6 files: transcripts (PAO/TEC/CM), flight plan, NTRS reports
+│   ├── apollo13/            # 3 files: PAO, TEC, CM transcripts
+│   └── challenger/          # 3 files: STS-51L mission audio transcripts
+└── chroma_db_openai/        # Pre-built vector index (no need to re-embed)
 ```
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Python 3.8+
-- OpenAI API key
-- Basic understanding of Python, APIs, and vector databases
-- Familiarity with machine learning concepts
-
-### Installation
-
-1. **Navigate to the project folder**:
-   ```bash
-   cd project
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Set up your OpenAI API key**:
-   ```bash
-   export OPENAI_API_KEY="your-api-key-here"
-   ```
-
-## 📚 Learning Path
-
-This project follows a structured learning approach where each file contains TODO comments guiding you through the implementation. Complete the files in this recommended order:
-
-### **Phase 1: Core Infrastructure**
-
-#### 1. **LLM Client (`llm_client.py`)** - *Estimated Time: 2-3 hours*
-**What you'll learn:**
-- OpenAI Chat Completions API integration
-- System prompt engineering for domain expertise
-- Conversation history management
-- Context integration strategies
-- Model parameter tuning (temperature, max_tokens)
-
-**Key TODOs:**
-- Define system prompt for NASA expertise
-- Set context in messages
-- Add chat history management
-- Create OpenAI Client
-- Send request to OpenAI and return response
-
-#### 2. **RAG Client (`rag_client.py`)** - *Estimated Time: 3-4 hours*
-**What you'll learn:**
-- ChromaDB backend discovery and connection
-- Semantic search with metadata filtering
-- Document retrieval optimization
-- Context formatting for LLM consumption
-
-**Key TODOs:**
-- Discover available ChromaDB collections
-- Initialize RAG system with database connections
-- Implement document retrieval with optional filtering
-- Format retrieved documents into structured context
-
-#### 3. **Embedding Pipeline (`embedding_pipeline.py`)** - *Estimated Time: 6-8 hours*
-**What you'll learn:**
-- Document processing and text chunking strategies
-- OpenAI embeddings generation
-- ChromaDB collection management
-- Metadata extraction and organization
-- Batch processing and error handling
-- Command-line interface development
-
-**Key TODOs:**
-- Initialize OpenAI client and ChromaDB
-- Implement intelligent text chunking with overlap
-- Create document management methods
-- Build metadata extraction from file paths
-- Implement batch document processing
-- Create command-line interface
-
-### **Phase 2: Evaluation and Interface**
-
-#### 4. **RAGAS Evaluator (`ragas_evaluator.py`)** - *Estimated Time: 2-3 hours*
-**What you'll learn:**
-- Response quality evaluation metrics
-- RAGAS framework integration
-- Multi-dimensional assessment (relevancy, faithfulness, precision)
-- Evaluation data structure management
-
-**Key TODOs:**
-- Create evaluator LLM and embeddings
-- Define evaluation metrics instances
-- Evaluate responses using multiple metrics
-- Return comprehensive evaluation results
-
-#### 5. **Chat Application (`chat.py`)** - *Estimated Time: 4-5 hours*
-**What you'll learn:**
-- Streamlit web application development
-- Real-time evaluation integration
-- User interface design for RAG systems
-- Session state management
-- Configuration and settings management
-
-**Key TODOs:**
-- Integrate all components (RAG, LLM, evaluation)
-- Build interactive chat interface
-- Implement real-time quality metrics display
-- Handle user configuration and backend selection
-
-## 🛠️ Implementation Guidelines
-
-### **TODO-Based Learning Approach**
-Each file contains strategically placed TODO comments that guide you through:
-1. **Understanding the purpose** of each function/method
-2. **Implementing core logic** step by step
-3. **Handling edge cases** and error scenarios
-4. **Integrating components** effectively
-
-### **Code Quality Standards**
-- Follow Python PEP 8 style guidelines
-- Add comprehensive error handling
-- Include informative logging statements
-- Write clear docstrings for all functions
-- Use type hints for better code clarity
-
-### **Testing Strategy**
-- Test each component individually before integration
-- Use small datasets for initial testing
-- Verify API connections before processing large batches
-- Test edge cases (empty files, network errors, invalid inputs)
-
-## 📊 Data Requirements
-
-### **Expected Data Structure**
-The system expects NASA document data organized in folders:
-```
-data/
-├── apollo11/           # Apollo 11 mission documents
-│   ├── *.txt          # Text files with mission data
-├── apollo13/           # Apollo 13 mission documents
-│   ├── *.txt          # Text files with mission data
-└── challenger/         # Challenger mission documents
-    ├── *.txt          # Text files with mission data
-```
-
-### **Supported Document Types**
-- Plain text files (.txt)
-- Mission transcripts
-- Technical documents
-- Audio transcriptions
-- Flight plans and procedures
-
-## 🧪 Testing Your Implementation
-
-### **Component Testing**
-
-1. **Test LLM Client**:
-   ```python
-   from llm_client import generate_response
-   response = generate_response(api_key, "What was Apollo 11?", "", [])
-   print(response)
-   ```
-
-2. **Test RAG Client**:
-   ```python
-   from rag_client import discover_chroma_backends
-   backends = discover_chroma_backends()
-   print(backends)
-   ```
-
-3. **Test Embedding Pipeline**:
-   ```bash
-   python embedding_pipeline.py --openai-key YOUR_KEY --stats-only
-   ```
-
-4. **Test Evaluation**:
-   ```python
-   from ragas_evaluator import evaluate_response_quality
-   scores = evaluate_response_quality("question", "answer", ["context"])
-   print(scores)
-   ```
-
-### **Integration Testing**
-
-1. **Run the complete pipeline**:
-   ```bash
-   # Process documents
-   python embedding_pipeline.py --openai-key YOUR_KEY --data-path ./data
-   
-   # Launch chat interface
-   streamlit run chat.py
-   ```
-
-## 🎓 Learning Checkpoints
-
-### **Checkpoint 1: Basic Functionality**
-- [ ] LLM client generates responses
-- [ ] RAG client discovers ChromaDB backends
-- [ ] Embedding pipeline processes sample files
-- [ ] Evaluation system calculates basic metrics
-
-### **Checkpoint 2: Integration**
-- [ ] Components work together seamlessly
-- [ ] Chat interface loads and responds to queries
-- [ ] Real-time evaluation displays metrics
-- [ ] Error handling works correctly
-
-### **Checkpoint 3: Advanced Features**
-- [ ] Mission-specific filtering works
-- [ ] Conversation history is maintained
-- [ ] Batch processing handles large datasets
-- [ ] Performance is acceptable for interactive use
-
-## 🚨 Common Challenges and Solutions
-
-### **API Integration Issues**
-- **Problem**: OpenAI API key errors
-- **Solution**: Verify key is set correctly and has sufficient credits
-
-### **ChromaDB Connection Issues**
-- **Problem**: Collection not found errors
-- **Solution**: Run embedding pipeline first to create collections
-
-### **Memory and Performance Issues**
-- **Problem**: Out of memory during processing
-- **Solution**: Reduce batch sizes and chunk sizes
-
-### **Evaluation Errors**
-- **Problem**: RAGAS evaluation fails
-- **Solution**: Ensure all dependencies are installed and contexts are properly formatted
-
-## 📈 Success Metrics
-
-Your implementation is successful when:
-1. **Functionality**: All components work individually and together
-2. **User Experience**: Chat interface is responsive and intuitive
-3. **Quality**: Responses are relevant and well-sourced
-4. **Evaluation**: Metrics provide meaningful quality assessment
-5. **Robustness**: System handles errors gracefully
-6. **Performance**: Response times are acceptable for interactive use
-
-## 🔧 Configuration Options
-
-### **Embedding Pipeline**
-- Chunk size and overlap settings
-- Batch processing parameters
-- Update modes for existing documents
-- Embedding model selection
-
-### **LLM Client**
-- Model selection (GPT-3.5-turbo, GPT-4)
-- Temperature and creativity settings
-- Maximum token limits
-- Conversation history length
-
-### **RAG System**
-- Number of documents to retrieve
-- Mission-specific filtering options
-- Similarity thresholds
-
-### **Evaluation System**
-- Metric selection and weighting
-- Evaluation frequency settings
-- Display preferences
-
-## 🏆 Extension Opportunities
-
-Once you complete the basic implementation, consider these enhancements:
-
-1. **Advanced Retrieval**: Implement hybrid search (semantic + keyword)
-2. **Multi-modal Support**: Add support for images and audio
-3. **Performance Optimization**: Add caching and parallel processing
-4. **Advanced Evaluation**: Implement custom metrics for domain-specific quality
-5. **Deployment**: Containerize and deploy to cloud platforms
-6. **Monitoring**: Add comprehensive logging and monitoring
-7. **Security**: Implement authentication and rate limiting
-
-## 📚 Learning Resources
-
-- [ChromaDB Documentation](https://docs.trychroma.com/)
-- [OpenAI API Documentation](https://platform.openai.com/docs)
-- [RAGAS Documentation](https://docs.ragas.io/)
-- [Streamlit Documentation](https://docs.streamlit.io/)
-- [RAG System Design Patterns](https://python.langchain.com/docs/use_cases/question_answering/)
-
-## 🤝 Getting Help
-
-If you encounter issues:
-1. Check the TODO comments for guidance
-2. Review error messages carefully
-3. Test components individually
-4. Verify API keys and dependencies
-5. Check data format and structure
-6. Review the completed implementation in `project_completed/` folder
-
-## 📝 Submission Guidelines
-
-When submitting your completed project:
-1. Ensure all TODO items are implemented
-2. Test the complete workflow end-to-end
-3. Include a brief report on challenges faced and solutions found
-4. Document any additional features or improvements you added
-5. Provide sample queries and expected responses
 
 ---
 
-**Good luck with your RAG system implementation!** This project will give you hands-on experience with modern AI application development, from data processing to user interface design. Take your time with each component and don't hesitate to experiment with different approaches and parameters.
+## ⚙️ Setup
+
+### Prerequisites
+- Python 3.10+
+- An OpenAI API key (or a Vocareum-style `voc-*` key with custom base URL)
+
+### Install
+```bash
+pip install -r requirements.txt
+```
+
+### Configure your API key
+
+**Standard OpenAI:**
+```bash
+export OPENAI_API_KEY="sk-..."
+```
+
+**Vocareum (educational sandbox) or other OpenAI-compatible proxy:**
+```bash
+export OPENAI_API_KEY="voc-..."
+export OPENAI_BASE_URL="https://openai.vocareum.com/v1"
+```
+
+> The OpenAI SDK natively reads `OPENAI_BASE_URL`, so the entire stack — chat, embeddings, and RAGAS evaluator — automatically routes through the proxy.
+
+---
+
+## 🚀 Running the App
+
+The repo ships with a **pre-built ChromaDB index** in `chroma_db_openai/`, so you can launch the chat immediately:
+
+```bash
+streamlit run chat.py
+```
+
+A browser opens at `http://localhost:8501`. In the sidebar:
+1. Pick the collection from the **ChromaDB Backend** dropdown
+2. Paste your API key
+3. Choose a model (`gpt-3.5-turbo`, `gpt-4`, or `gpt-4-turbo-preview`)
+4. Tick **Enable RAGAS Evaluation**
+5. Ask a question
+
+### Example questions to try
+- *"Who were the crew members of Apollo 11 and what were their roles?"*
+- *"What problems did Apollo 13 encounter and how did the crew respond?"*
+- *"How did the Apollo 13 crew use the Lunar Module as a lifeboat?"*
+- *"What happened to the Space Shuttle Challenger during STS-51L?"*
+
+See [`evaluation_dataset.txt`](evaluation_dataset.txt) for the full test set.
+
+---
+
+## 🔧 Rebuilding the Vector Index
+
+If you want to re-process the documents (e.g. to change chunk size, add new files, or use a different embedding model):
+
+```bash
+python embedding_pipeline.py \
+    --openai-key "$OPENAI_API_KEY" \
+    --data-path ./data_text \
+    --chroma-dir ./chroma_db_openai \
+    --collection-name nasa_space_missions_text \
+    --chunk-size 500 \
+    --chunk-overlap 100 \
+    --update-mode skip
+```
+
+### CLI options
+| Flag | Description | Default |
+|---|---|---|
+| `--data-path` | Directory containing mission folders | `.` |
+| `--chroma-dir` | Where to persist the vector DB | `./chroma_db_openai` |
+| `--collection-name` | ChromaDB collection name | `nasa_space_missions_text` |
+| `--embedding-model` | OpenAI embedding model | `text-embedding-3-small` |
+| `--chunk-size` | Max characters per chunk | `500` |
+| `--chunk-overlap` | Overlap between chunks | `100` |
+| `--batch-size` | Documents per batch insert | `50` |
+| `--update-mode` | `skip` / `update` / `replace` for existing docs | `skip` |
+| `--stats-only` | Print collection stats and exit | — |
+| `--test-query` | Run a sample query after indexing | — |
+| `--delete-source` | Delete all docs matching a source pattern | — |
+
+### Inspect the index
+```bash
+python embedding_pipeline.py --openai-key "$OPENAI_API_KEY" --stats-only
+```
+
+---
+
+## 🧠 Technical Highlights
+
+### Document chunking
+- **Sliding window** with configurable size and overlap.
+- **Sentence-aware breakpoints** (`. `, `? `, `! `, `\n\n`) — the chunker prefers to split at the end of a sentence within the back half of each window, keeping chunks semantically coherent.
+
+### Stable document IDs
+- Format: `{mission}_{md5(source)[:10]}_chunk_{NNNN}`
+- Lets the pipeline support `--update-mode skip / update / replace` cleanly without duplicating data on re-runs.
+
+### Metadata-rich storage
+Every chunk carries `mission`, `source`, `file_path`, `data_type`, `document_category`, and chunk position info — enabling per-mission filtering and debugging.
+
+### Grounded generation
+The system prompt explicitly instructs the model to:
+- Use **only** the retrieved context
+- Cite which mission / document each fact comes from
+- Say *"I don't have enough information"* when context is insufficient
+
+### Evaluation resilience
+Each RAGAS metric is wrapped in its own `try/except` — if one metric (e.g. ROUGE missing a dependency) fails, the others still report.
+
+### Embedding-function symmetry
+The same `OpenAIEmbeddingFunction` is attached to the Chroma collection at **both** ingest and query time, so query text is embedded with the same model used during indexing.
+
+---
+
+## 📊 RAGAS Metrics
+
+| Metric | What it measures | Target |
+|---|---|---|
+| **Faithfulness** | Does the answer stay true to the retrieved context? | High = no hallucination |
+| **Response Relevancy** | Does the answer actually address the question? | High = on-topic |
+| **BLEU** | N-gram overlap with the reference text | Higher = closer wording |
+| **ROUGE** | Recall-oriented overlap with the reference text | Higher = more coverage |
+
+Scores appear live in the Streamlit sidebar after each answer.
+
+---
+
+## 🧪 Evaluation Dataset
+
+[`evaluation_dataset.txt`](evaluation_dataset.txt) contains **7 mission-relevant questions** spanning the rubric categories:
+
+- Overview · Emergency · Disaster Analysis · Crew · Technical · Timeline · Communications
+
+You can run them as a batch using `ragas_evaluator.batch_evaluate()`.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Choice |
+|---|---|
+| Embeddings | OpenAI `text-embedding-3-small` |
+| Vector DB | ChromaDB (PersistentClient) |
+| LLM | OpenAI GPT-3.5-turbo / GPT-4 |
+| Evaluation | RAGAS (with LangChain LLM/embedding wrappers) |
+| UI | Streamlit |
+| Language | Python 3.10+ |
+
+---
+
+## 📜 License
+
+This project uses public NASA archival materials. Code is provided for educational use.
+
+---
+
+🚀 *Built as a complete portfolio-grade RAG system — from raw document ingestion to live-evaluated, source-cited answers.*
