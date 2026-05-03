@@ -1,0 +1,75 @@
+NASA Mission Intelligence — Evaluation Dataset
+================================================
+
+Each entry below contains a category, a sample question used to test the RAG
+system, and the kind of answer the system is expected to ground in the
+retrieved NASA archive documents (Apollo 11, Apollo 13, Challenger STS-51L).
+
+----------------------------------------------------------------
+1. [Overview] What was the primary objective of the Apollo 11 mission?
+   Expected: A grounded answer citing the Apollo 11 documents that explains
+   the mission's objective of performing the first crewed lunar landing and
+   safe return, mentioning Neil Armstrong, Buzz Aldrin, and Michael Collins,
+   and the landing of the Lunar Module "Eagle" in the Sea of Tranquility on
+   July 20, 1969.
+
+----------------------------------------------------------------
+2. [Emergency] What problems did Apollo 13 encounter and how did the crew respond?
+   Expected: A grounded answer referencing the Apollo 13 air-to-ground / PAO /
+   command module transcripts describing the in-flight oxygen tank failure
+   ("Houston, we've had a problem"), the loss of Service Module power, the use
+   of the Lunar Module as a lifeboat, the free-return trajectory, and the
+   safe splashdown of the crew (Lovell, Swigert, Haise).
+
+----------------------------------------------------------------
+3. [Disaster Analysis] What happened to the Space Shuttle Challenger during the STS-51L mission?
+   Expected: A grounded answer based on the Challenger mission audio
+   transcripts describing the launch on January 28, 1986, the breakup of the
+   vehicle approximately 73 seconds after liftoff, the loss of all seven
+   crew members, and any direct quotes available from the transcripts (e.g.,
+   "Roger, go at throttle up"). The answer should make clear which details
+   come from the transcripts vs. external knowledge.
+
+----------------------------------------------------------------
+4. [Crew] Who were the crew members of Apollo 11 and Apollo 13, and what were their roles?
+   Expected: A grounded answer naming the Apollo 11 crew (Armstrong - CDR,
+   Aldrin - LMP, Collins - CMP) and the Apollo 13 crew (Lovell - CDR,
+   Swigert - CMP, Haise - LMP), drawn from the mission transcripts /
+   technical reports.
+
+----------------------------------------------------------------
+5. [Technical] How did the Apollo 13 crew use the Lunar Module as a lifeboat after the oxygen tank failure?
+   Expected: A grounded answer that describes powering down the Command
+   Module, transferring to the Lunar Module Aquarius for life support and
+   propulsion, performing the PC+2 burn for the free-return trajectory, and
+   conserving consumables (water, power, CO2 scrubbing) — all sourced from
+   the Apollo 13 technical air-to-ground transcript and CM transcript.
+
+----------------------------------------------------------------
+6. [Timeline] Walk me through the key timeline events of Apollo 11 from launch through lunar landing.
+   Expected: A grounded chronological summary covering the July 16, 1969
+   launch, translunar injection, lunar orbit insertion, descent of the
+   Lunar Module Eagle, powered descent, "The Eagle has landed", first EVA
+   on July 20, and rendezvous / return — drawn from the Apollo 11 flight
+   plan and PAO/TEC/CM transcripts.
+
+----------------------------------------------------------------
+7. [Communications] What kind of communications between the crew and Mission Control are captured in the Challenger STS-51L mission audio transcripts?
+   Expected: A grounded answer summarizing the types of pre-launch,
+   ascent, and final communications recorded in the Challenger audio
+   transcripts (callouts, throttle-up, vehicle status), and an explicit
+   note about what the transcripts do or do not contain.
+
+
+----------------------------------------------------------------
+JSON-equivalent test set (for batch evaluation)
+----------------------------------------------------------------
+[
+  {"category": "overview",          "question": "What was the primary objective of the Apollo 11 mission?"},
+  {"category": "emergency",         "question": "What problems did Apollo 13 encounter and how did the crew respond?"},
+  {"category": "disaster_analysis", "question": "What happened to the Space Shuttle Challenger during the STS-51L mission?"},
+  {"category": "crew",              "question": "Who were the crew members of Apollo 11 and Apollo 13, and what were their roles?"},
+  {"category": "technical",         "question": "How did the Apollo 13 crew use the Lunar Module as a lifeboat after the oxygen tank failure?"},
+  {"category": "timeline",          "question": "Walk me through the key timeline events of Apollo 11 from launch through lunar landing."},
+  {"category": "communications",    "question": "What communications are captured in the Challenger STS-51L mission audio transcripts?"}
+]
