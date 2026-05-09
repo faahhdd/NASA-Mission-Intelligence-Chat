@@ -136,18 +136,21 @@ class ChromaEmbeddingPipelineTextOnly:
         step = max(1, self.chunk_size - self.chunk_overlap)
 
         while start < text_len:
-            end = min(start + self.chunk_size, text_len)
+            # Hard cap — chunks must NEVER exceed chunk_size characters.
+            raw_cap = min(start + self.chunk_size, text_len)
+            end = raw_cap
 
             # Try to break at a sentence/paragraph boundary near the end of the chunk.
             if end < text_len:
                 window_start = max(start + int(self.chunk_size * 0.5), start + 1)
-                best_break = -1
                 for sep in ("\n\n", ". ", "? ", "! ", "\n"):
                     idx = text.rfind(sep, window_start, end)
-                    if idx > best_break:
-                        best_break = idx + len(sep)
-                if best_break > 0:
-                    end = best_break
+                    if idx != -1:
+                        candidate = idx + len(sep)
+                        # Clamp back to the hard cap so multi-char separators
+                        # (e.g. ". ", "\n\n") never push end past chunk_size.
+                        end = min(candidate, raw_cap)
+                        break
 
             chunk_text = text[start:end].strip()
             if chunk_text:
